@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="el">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TaskBoard Lite</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header>
+    <h1>TaskBoard Lite</h1>
+    <p>Προσωπικός Scrum-style task manager με Kanban board.</p>
+  </header>
+
+  <main>
+    <section class="card" id="authCard">
+      <h2>Σύνδεση / Εγγραφή</h2>
+      <div class="row">
+        <input id="username" placeholder="username" value="demo" />
+        <input id="password" placeholder="password" type="password" value="demo" />
+        <button onclick="register()">Register</button>
+        <button onclick="login()">Login</button>
+      </div>
+      <p class="muted">Για γρήγορο demo: username demo, password demo.</p>
+    </section>
+
+    <section class="card hidden" id="appCard">
+      <div class="toolbar">
+        <div>
+          <h2>Boards</h2>
+          <p id="welcome" class="muted"></p>
+        </div>
+        <button onclick="logout()">Logout</button>
+      </div>
+      <div class="row">
+        <input id="boardTitle" placeholder="Νέο board π.χ. Πτυχιακή" />
+        <button onclick="createBoard()">Προσθήκη Board</button>
+      </div>
+      <div id="boards"></div>
+      <hr />
+      <div class="row">
+        <input id="taskTitle" placeholder="Νέο task" />
+        <select id="taskPriority">
+          <option value="1">High</option>
+          <option value="2" selected>Medium</option>
+          <option value="3">Low</option>
+        </select>
+        <button onclick="createTask()">Προσθήκη Task</button>
+      </div>
+      <div id="stats" class="stats"></div>
+      <div class="board">
+        <section class="column"><h3>To Do</h3><div id="todo" class="taskList"></div></section>
+        <section class="column"><h3>In Progress</h3><div id="in_progress" class="taskList"></div></section>
+        <section class="column"><h3>Done</h3><div id="done" class="taskList"></div></section>
+      </div>
+    </section>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>

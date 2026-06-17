@@ -1,0 +1,129 @@
+openapi: 3.0.3
+info:
+  title: TaskBoard Lite API
+  version: 1.0.0
+  description: REST API για προσωπικό Scrum/Kanban task board.
+servers:
+  - url: http://localhost:5000
+paths:
+  /api/auth/register:
+    post:
+      summary: Εγγραφή χρήστη
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username: { type: string }
+                password: { type: string }
+      responses:
+        '201': { description: Created }
+  /api/auth/login:
+    post:
+      summary: Σύνδεση χρήστη
+      responses:
+        '200': { description: OK }
+  /api/boards:
+    get:
+      summary: Λίστα boards του χρήστη
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: OK }
+    post:
+      summary: Δημιουργία board
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201': { description: Created }
+  /api/boards/{board_id}:
+    get:
+      summary: Ανάκτηση board μαζί με tasks
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: board_id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: OK }
+    put:
+      summary: Ενημέρωση board
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: board_id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: OK }
+    delete:
+      summary: Διαγραφή board
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: board_id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: OK }
+  /api/boards/{board_id}/tasks:
+    post:
+      summary: Δημιουργία task σε board
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: board_id
+          required: true
+          schema: { type: integer }
+      responses:
+        '201': { description: Created }
+  /api/tasks/{task_id}:
+    put:
+      summary: Ενημέρωση task
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: task_id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: OK }
+    delete:
+      summary: Διαγραφή task
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: task_id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: OK }
+  /api/tasks/{task_id}/move:
+    patch:
+      summary: Μετακίνηση task σε status todo/in_progress/done
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: task_id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: OK }
+  /api/boards/{board_id}/stats:
+    get:
+      summary: Στατιστικά board
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: board_id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: OK }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

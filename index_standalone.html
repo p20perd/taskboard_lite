@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="el">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TaskBoard Lite - Standalone Demo</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --panel: #ffffff;
+      --text: #172033;
+      --muted: #667085;
+      --primary: #2563eb;
+      --primary-dark: #1e40af;
+      --border: #d8dee9;
+      --todo: #64748b;
+      --progress: #f59e0b;
+      --done: #16a34a;
+      --danger: #dc2626;
+      --shadow: 0 14px 30px rgba(15, 23, 42, .10);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    header {
+      background: linear-gradient(135deg, #111827, #1e3a8a);
+      color: white;
+      padding: 34px 24px;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; }
+    header h1 { margin: 0 0 8px; font-size: 34px; }
+    header p { margin: 0; opacity: .88; }
+    main { max-width: 1180px; margin: 24px auto; padding: 0 16px 40px; }
+    .card {
+      background: var(--panel);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(216,222,233,.8);
+      margin-bottom: 18px;
+    }
+    h2, h3 { margin-top: 0; }
+    .muted { color: var(--muted); }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    input, select, textarea {
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      min-width: 190px;
+      font-size: 14px;
+      background: white;
+    }
+    textarea { min-height: 64px; width: 100%; resize: vertical; }
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 11px 15px;
+      background: var(--primary);
+      color: white;
+      cursor: pointer;
+      font-weight: 700;
+      transition: .15s ease;
+    }
+    button:hover { transform: translateY(-1px); filter: brightness(.98); }
+    button.secondary { background: #6b7280; }
+    button.danger { background: var(--danger); }
+    button.ghost { background: #eef2ff; color: #1e3a8a; }
+    .hidden { display: none !important; }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .toolbar h2 { margin-bottom: 4px; }
+    .boards { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+    .board-pill { background: #e5e7eb; color: #111827; }
+    .board-pill.active { background: #111827; color: white; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(110px, 1fr));
+      gap: 10px;
+      margin: 16px 0;
+    }
+    .stat {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      padding: 12px;
+      border-radius: 14px;
+      text-align: center;
+    }
+    .stat strong { display: block; font-size: 22px; }
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 14px;
+    }
+    .column {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      min-height: 410px;
+      border-radius: 18px;
+      padding: 14px;
+    }
+    .column h3 { display: flex; align-items: center; gap: 8px; }
+    .dot { width: 12px; height: 12px; border-radius: 99px; display: inline-block; }
+    .dot.todo { background: var(--todo); }
+    .dot.progress { background: var(--progress); }
+    .dot.done { background: var(--done); }
+    .task {
+      background: white;
+      border-left: 6px solid var(--primary);
+      border-radius: 14px;
+      padding: 13px;
+      margin-bottom: 11px;
+      box-shadow: 0 8px 18px rgba(15, 23, 42, .08);
+    }
+    .task.priority-1 { border-left-color: #dc2626; }
+    .task.priority-2 { border-left-color: #f59e0b; }
+    .task.priority-3 { border-left-color: #16a34a; }
+    .task strong { display: block; margin-bottom: 6px; }
+    .task small { display: block; color: var(--muted); margin-top: 4px; }
+    .actions { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+    .actions button { padding: 7px 9px; font-size: 12px; }
+    .notice {
+      background: #ecfeff;
+      border: 1px solid #a5f3fc;
+      border-radius: 14px;
+      padding: 12px 14px;
+      color: #155e75;
+      margin-top: 12px;
+    }
+    .footer-note { margin-top: 14px; font-size: 13px; color: var(--muted); }
+    @media (max-width: 850px) {
+      .board, .stats { grid-template-columns: 1fr; }
+      header h1 { font-size: 28px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>TaskBoard Lite</h1>
+      <p>Προσωπικός Scrum-style task manager με Kanban board. Standalone HTML demo.</p>
+    </div>
+  </header>
+
+  <main>
+    <section class="card" id="authCard">
+      <h2>Σύνδεση / Εγγραφή</h2>
+      <p class="muted">Αυτό το αρχείο ανοίγει απευθείας στον browser. Τα δεδομένα αποθηκεύονται τοπικά στο localStorage.</p>
+      <div class="row">
+        <input id="username" placeholder="username" value="demo" />
+        <input id="password" placeholder="password" type="password" value="demo" />
+        <button onclick="register()">Register</button>
+        <button class="ghost" onclick="login()">Login</button>
+      </div>
+      <div class="notice">Για γρήγορο demo: username <b>demo</b>, password <b>demo</b>.</div>
+    </section>
+
+    <section class="card hidden" id="appCard">
+      <div class="toolbar">
+        <div>
+          <h2>Boards</h2>
+          <p id="welcome" class="muted"></p>
+        </div>
+        <div class="row">
+          <button class="ghost" onclick="seedDemoData()">Demo δεδομένα</button>
+          <button class="secondary" onclick="exportData()">Export JSON</button>
+          <button class="danger" onclick="logout()">Logout</button>
+        </div>
+      </div>
+
+      <div class="row">
+        <input id="boardTitle" placeholder="Νέο board π.χ. Πτυχιακή" />
+        <button onclick="createBoard()">Προσθήκη Board</button>
+      </div>
+      <div id="boards" class="boards"></div>
+    </section>
+
+    <section class="card hidden" id="boardCard">
+      <div class="toolbar">
+        <div>
+          <h2 id="activeBoardTitle">Board</h2>
+          <p class="muted">Πρόσθεσε tasks και άλλαξέ τους κατάσταση ανάμεσα στις τρεις στήλες.</p>
+        </div>
+        <button class="danger" onclick="deleteCurrentBoard()">Διαγραφή Board</button>
+      </div>
+
+      <div class="row">
+        <input id="taskTitle" placeholder="Τίτλος task" />
+        <select id="taskPriority">
+          <option value="1">High</option>
+          <option value="2" selected>Medium</option>
+          <option value="3">Low</option>
+        </select>
+        <button onclick="createTask()">Προσθήκη Task</button>
+      </div>
+
+      <div id="stats" class="stats"></div>
+
+      <div class="board">
+        <section class="column">
+          <h3><span class="dot todo"></span> To Do</h3>
+          <div id="todo" class="taskList"></div>
+        </section>
+        <section class="column">
+          <h3><span class="dot progress"></span> In Progress</h3>
+          <div id="in_progress" class="taskList"></div>
+        </section>
+        <section class="column">
+          <h3><span class="dot done"></span> Done</h3>
+          <div id="done" class="taskList"></div>
+        </section>
+      </div>
+      <p class="footer-note">Σημείωση παρουσίασης: αυτή είναι standalone έκδοση. Η πλήρης εργασία μπορεί να αναφέρει ότι το κανονικό backend έχει REST API, SQLite και caching.</p>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "taskboard_lite_standalone_v1";
+    let state = loadState();
+
+    function defaultState() {
+      return {
+        currentUser: null,
+        activeBoardId: null,
+        users: [{ id: 1, username: "demo", password: "demo" }],
+        boards: [],
+        tasks: [],
+        nextUserId: 2,
+        nextBoardId: 1,
+        nextTaskId: 1
+      };
+    }
+
+    function loadState() {
+      try {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        return stored ? JSON.parse(stored) : defaultState();
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function usernameInput() { return document.getElementById("username").value.trim(); }
+    function passwordInput() { return document.getElementById("password").value; }
+
+    function register() {
+      const username = usernameInput();
+      const password = passwordInput();
+      if (!username || !password) return alert("Συμπλήρωσε username και password.");
+      if (state.users.some(u => u.username === username)) return alert("Ο χρήστης υπάρχει ήδη. Πάτα Login.");
+
+      const user = { id: state.nextUserId++, username, password };
+      state.users.push(user);
+      state.currentUser = { id: user.id, username: user.username };
+      saveState();
+      showApp();
+    }
+
+    function login() {
+      const username = usernameInput();
+      const password = passwordInput();
+      const user = state.users.find(u => u.username === username && u.password === password);
+      if (!user) return alert("Λάθος username ή password.");
+      state.currentUser = { id: user.id, username: user.username };
+      saveState();
+      showApp();
+    }
+
+    function logout() {
+      state.currentUser = null;
+      state.activeBoardId = null;
+      saveState();
+      showAuth();
+    }
+
+    function showAuth() {
+      document.getElementById("authCard").classList.remove("hidden");
+      document.getElementById("appCard").classList.add("hidden");
+      document.getElementById("boardCard").classList.add("hidden");
+    }
+
+    function showApp() {
+      document.getElementById("authCard").classList.add("hidden");
+      document.getElementById("appCard").classList.remove("hidden");
+      document.getElementById("welcome").textContent = `Συνδεδεμένος χρήστης: ${state.currentUser.username}`;
+      renderBoards();
+    }
+
+    function userBoards() {
+      if (!state.currentUser) return [];
+      return state.boards.filter(b => b.userId === state.currentUser.id);
+    }
+
+    function boardTasks(boardId) {
+      return state.tasks.filter(t => t.boardId === Number(boardId));
+    }
+
+    function createBoard() {
+      const title = document.getElementById("boardTitle").value.trim();
+      if (!title) return alert("Γράψε τίτλο board.");
+      const board = {
+        id: state.nextBoardId++,
+        userId: state.currentUser.id,
+        title,
+        createdAt: new Date().toISOString()
+      };
+      state.boards.push(board);
+      state.activeBoardId = board.id;
+      document.getElementById("boardTitle").value = "";
+      saveState();
+      renderBoards();
+    }
+
+    function renderBoards() {
+      const container = document.getElementById("boards");
+      container.innerHTML = "";
+      const boards = userBoards();
+
+      if (boards.length === 0) {
+        container.innerHTML = '<p class="muted">Δεν υπάρχει ακόμα board. Δημιούργησε ένα ή πάτα “Demo δεδομένα”.</p>';
+        document.getElementById("boardCard").classList.add("hidden");
+        return;
+      }
+
+      if (!state.activeBoardId || !boards.some(b => b.id === state.activeBoardId)) {
+        state.activeBoardId = boards[0].id;
+        saveState();
+      }
+
+      boards.forEach(board => {
+        const btn = document.createElement("button");
+        btn.className = `board-pill ${board.id === state.activeBoardId ? "active" : ""}`;
+        btn.textContent = board.title;
+        btn.onclick = () => selectBoard(board.id);
+        container.appendChild(btn);
+      });
+
+      renderActiveBoard();
+    }
+
+    function selectBoard(id) {
+      state.activeBoardId = Number(id);
+      saveState();
+      renderBoards();
+    }
+
+    function renderActiveBoard() {
+      const board = state.boards.find(b => b.id === state.activeBoardId);
+      if (!board) return;
+
+      document.getElementById("boardCard").classList.remove("hidden");
+      document.getElementById("activeBoardTitle").textContent = board.title;
+      ["todo", "in_progress", "done"].forEach(status => document.getElementById(status).innerHTML = "");
+      boardTasks(board.id).forEach(renderTask);
+      renderStats(board.id);
+    }
+
+    function createTask() {
+      if (!state.activeBoardId) return alert("Πρώτα δημιούργησε ή διάλεξε board.");
+      const title = document.getElementById("taskTitle").value.trim();
+      const priority = Number(document.getElementById("taskPriority").value);
+      if (!title) return alert("Γράψε τίτλο task.");
+
+      state.tasks.push({
+        id: state.nextTaskId++,
+        boardId: state.activeBoardId,
+        title,
+        status: "todo",
+        priority,
+        createdAt: new Date().toISOString()
+      });
+      document.getElementById("taskTitle").value = "";
+      saveState();
+      renderActiveBoard();
+    }
+
+    function renderTask(task) {
+      const el = document.createElement("div");
+      el.className = `task priority-${task.priority}`;
+      const priorityText = task.priority === 1 ? "High" : task.priority === 2 ? "Medium" : "Low";
+      const created = new Date(task.createdAt).toLocaleDateString("el-GR");
+      el.innerHTML = `
+        <strong>${escapeHtml(task.title)}</strong>
+        <small>Priority: ${priorityText}</small>
+        <small>Created: ${created}</small>
+        <div class="actions">
+          <button class="secondary" onclick="moveTask(${task.id}, 'todo')">To Do</button>
+          <button class="secondary" onclick="moveTask(${task.id}, 'in_progress')">In Progress</button>
+          <button class="secondary" onclick="moveTask(${task.id}, 'done')">Done</button>
+          <button class="danger" onclick="deleteTask(${task.id})">Delete</button>
+        </div>`;
+      document.getElementById(task.status).appendChild(el);
+    }
+
+    function moveTask(id, status) {
+      const task = state.tasks.find(t => t.id === Number(id));
+      if (!task) return;
+      task.status = status;
+      saveState();
+      renderActiveBoard();
+    }
+
+    function deleteTask(id) {
+      if (!confirm("Να διαγραφεί το task;")) return;
+      state.tasks = state.tasks.filter(t => t.id !== Number(id));
+      saveState();
+      renderActiveBoard();
+    }
+
+    function deleteCurrentBoard() {
+      const board = state.boards.find(b => b.id === state.activeBoardId);
+      if (!board) return;
+      if (!confirm(`Να διαγραφεί το board “${board.title}” μαζί με τα tasks του;`)) return;
+      state.tasks = state.tasks.filter(t => t.boardId !== board.id);
+      state.boards = state.boards.filter(b => b.id !== board.id);
+      state.activeBoardId = null;
+      saveState();
+      renderBoards();
+    }
+
+    function renderStats(boardId) {
+      const tasks = boardTasks(boardId);
+      const todo = tasks.filter(t => t.status === "todo").length;
+      const progress = tasks.filter(t => t.status === "in_progress").length;
+      const done = tasks.filter(t => t.status === "done").length;
+      document.getElementById("stats").innerHTML = `
+        <div class="stat"><strong>${tasks.length}</strong><span>Σύνολο</span></div>
+        <div class="stat"><strong>${todo}</strong><span>To Do</span></div>
+        <div class="stat"><strong>${progress}</strong><span>In Progress</span></div>
+        <div class="stat"><strong>${done}</strong><span>Done</span></div>`;
+    }
+
+    function seedDemoData() {
+      if (!state.currentUser) return;
+      const board = {
+        id: state.nextBoardId++,
+        userId: state.currentUser.id,
+        title: "Πτυχιακή / Ατομική Εργασία",
+        createdAt: new Date().toISOString()
+      };
+      state.boards.push(board);
+      const examples = [
+        ["Σχεδιασμός αρχιτεκτονικής", "done", 1],
+        ["Ορισμός REST API endpoints", "done", 2],
+        ["Υλοποίηση βάσης δεδομένων", "in_progress", 1],
+        ["Frontend Kanban board", "todo", 2],
+        ["README και screenshots", "todo", 3]
+      ];
+      examples.forEach(([title, status, priority]) => {
+        state.tasks.push({
+          id: state.nextTaskId++,
+          boardId: board.id,
+          title,
+          status,
+          priority,
+          createdAt: new Date().toISOString()
+        });
+      });
+      state.activeBoardId = board.id;
+      saveState();
+      renderBoards();
+    }
+
+    function exportData() {
+      const data = JSON.stringify(state, null, 2);
+      const blob = new Blob([data], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "taskboard-lite-data.json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function escapeHtml(text) {
+      return String(text).replace(/[&<>'"]/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;"
+      }[c]));
+    }
+
+    if (state.currentUser) showApp(); else showAuth();
+  </script>
+</body>
+</html>
